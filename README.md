@@ -5,7 +5,7 @@ Reference page for funding, basis, and positioning on Hyperliquid HIP-3 equity/i
 ## Stack
 
 - **apps/web** — Next.js 14 (Vercel)
-- **services/ingest** — Node 20 worker (Fly / Railway / Docker)
+- **services/ingest** — Node 26 worker (Fly / Railway / Docker)
 - **db** — TimescaleDB (managed in prod; Docker locally)
 
 ## Quick start (local)
