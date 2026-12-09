@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Idempotent one-time bootstrap for the CarryScan Cloud Agent environment.
-# Provisions system deps (PostgreSQL 16 + TimescaleDB, python venv), installs
-# JS/Python project deps, initializes the local database, and applies migrations.
+# Provisions system deps (PostgreSQL 16 + TimescaleDB), installs JS project
+# deps, initializes the local database, and applies migrations.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -34,15 +34,6 @@ if [ ! -f /usr/lib/postgresql/${PG_VER}/lib/timescaledb.so ]; then
   sudo apt-get install -y -qq "timescaledb-2-postgresql-${PG_VER}" timescaledb-tools
   sudo timescaledb-tune --quiet --yes \
     --pg-config="/usr/lib/postgresql/${PG_VER}/bin/pg_config" >/dev/null
-fi
-
-# `python3 -m venv --help` succeeds even when ensurepip is absent, so probe
-# ensurepip directly — that is what actually breaks venv creation.
-if ! python3 -c "import ensurepip" >/dev/null 2>&1; then
-  log "Installing python venv support"
-  export DEBIAN_FRONTEND=noninteractive
-  sudo apt-get update -qq
-  sudo apt-get install -y -qq python3-venv python3-pip
 fi
 
 # --- Local env file ----------------------------------------------------------
@@ -78,11 +69,5 @@ npm ci --prefix services/ingest
 
 log "Applying database migrations"
 DATABASE_URL="${DATABASE_URL}" npm run migrate --prefix services/ingest
-
-# --- Python (spy_lab) --------------------------------------------------------
-log "Installing spy_lab (Python) dependencies"
-python3 -m venv services/spy_lab/.venv
-services/spy_lab/.venv/bin/pip install -q --upgrade pip
-services/spy_lab/.venv/bin/pip install -q -e "services/spy_lab[dev]"
 
 log "Bootstrap complete"
